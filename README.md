@@ -194,13 +194,9 @@ The Android app is packaged with Capacitor. The private repository workflow buil
    - `VITE_FIREBASE_APP_ID`
    - `VITE_FIREBASE_MEASUREMENT_ID` (may be blank)
    - `VITE_ADMIN_UID`
-3. From PowerShell in the project folder, initialize Git and push the source:
+3. From PowerShell in the project folder, connect this prepared local repository and push it:
 
    ```powershell
-   git init
-   git add .
-   git commit -m "Prepare ROADRESCUE Android app"
-   git branch -M main
    git remote add origin https://github.com/robelmanalon/roadrescue-encoder-android.git
    git push -u origin main
    ```
