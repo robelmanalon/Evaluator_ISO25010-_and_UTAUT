@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">ROADRESCUE Encoder</string>
+    <string name="title_activity_main">ROADRESCUE Encoder</string>
+    <string name="package_name">com.roadrescue.encoder</string>
+    <string name="custom_url_scheme">com.roadrescue.encoder</string>
+</resources>

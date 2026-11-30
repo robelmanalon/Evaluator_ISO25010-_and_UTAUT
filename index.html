@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#0b1f3a" />
+    <meta
+      name="description"
+      content="ROADRESCUE Evaluation Data Encoder — an administrator-only tool for encoding paper questionnaire responses into Firebase Firestore."
+    />
+    <title>ROADRESCUE Evaluation Data Encoder</title>
+  </head>
+  <body>
+    <div id="boot-screen" class="boot-screen">
+      <div class="boot-card">
+        <div class="brand-mark" aria-hidden="true">RR</div>
+        <p class="boot-title">ROADRESCUE</p>
+        <p class="boot-subtitle">Evaluation Data Encoder</p>
+        <div class="spinner" aria-hidden="true"></div>
+        <p class="muted">Checking secure session…</p>
+      </div>
+    </div>
+
+    <div id="public-view" class="hidden"></div>
+
+    <div id="app-shell" class="app-shell hidden">
+      <div id="sidebar-backdrop" class="sidebar-backdrop"></div>
+
+      <aside id="sidebar" class="sidebar" aria-label="Main navigation">
+        <div class="sidebar-brand">
+          <div class="brand-mark" aria-hidden="true">RR</div>
+          <div>
+            <p class="brand-title">ROADRESCUE</p>
+            <p class="brand-subtitle">Evaluation Data Encoder</p>
+          </div>
+        </div>
+
+        <nav class="sidebar-nav">
+          <p class="nav-label">Workspace</p>
+          <a href="#/dashboard" data-route="dashboard" class="nav-link">
+            <span class="nav-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24"><path d="M4 13h6V4H4v9Zm0 7h6v-5H4v5Zm10 0h6v-9h-6v9Zm0-16v5h6V4h-6Z" /></svg>
+            </span>
+            Dashboard
+          </a>
+          <a href="#/encode" data-route="encode" class="nav-link">
+            <span class="nav-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24"><path d="M5 3h11l3 3v15H5V3Zm2 2v14h10V7h-3V5H7Zm2 5h6v2H9v-2Zm0 4h6v2H9v-2Z" /></svg>
+            </span>
+            Encode Form
+          </a>
+          <a href="#/responses" data-route="responses" class="nav-link">
+            <span class="nav-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24"><path d="M4 5h16v4H4V5Zm0 6h16v4H4v-4Zm0 6h16v3H4v-3Z" /></svg>
+            </span>
+            Responses
+          </a>
+          <a href="#/analytics" data-route="analytics" class="nav-link">
+            <span class="nav-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24"><path d="M5 20V10h4v10H5Zm5 0V4h4v16h-4Zm5 0v-7h4v7h-4Z" /></svg>
+            </span>
+            Chapter 4 Analytics
+          </a>
+          <a href="#/export" data-route="export" class="nav-link">
+            <span class="nav-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24"><path d="M12 3v11l4-4 1.4 1.4L11 18.8 4.6 11.4 6 10l4 4V3h2ZM4 20h16v2H4v-2Z" /></svg>
+            </span>
+            Export Data
+          </a>
+        </nav>
+
+        <div class="sidebar-footer">
+          <div class="sidebar-user">
+            <span class="avatar" id="sidebar-avatar" aria-hidden="true">A</span>
+            <div class="sidebar-user-text">
+              <p class="sidebar-user-label">Signed in as</p>
+              <p class="sidebar-user-email" id="sidebar-email">Administrator</p>
+            </div>
+          </div>
+          <button type="button" id="logout-button" class="btn btn-outline-light btn-block">
+            Sign out
+          </button>
+          <p class="sidebar-note">Administrator access only. No public registration.</p>
+        </div>
+      </aside>
+
+      <div class="main-wrap">
+        <header class="topbar">
+          <button type="button" id="menu-button" class="icon-button menu-button" aria-label="Open navigation">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16v2H4V6Zm0 5h16v2H4v-2Zm0 5h16v2H4v-2Z" /></svg>
+          </button>
+          <div>
+            <p class="topbar-eyebrow">ROADRESCUE Evaluation</p>
+            <h1 id="page-title" class="topbar-title">Dashboard</h1>
+          </div>
+          <div class="topbar-actions">
+            <span class="status-pill"><span class="status-dot"></span> Firestore connected</span>
+          </div>
+        </header>
+
+        <main id="app" class="app-content" tabindex="-1"></main>
+      </div>
+    </div>
+
+    <div id="modal-root"></div>
+    <div id="toast-area" class="toast-area" aria-live="polite" aria-atomic="true"></div>
+
+    <script>
+      if (document.querySelector('script[src="/src/main.js"]') && location.port !== '5173') {
+        if (location.protocol === 'file:') {
+          const boot = document.getElementById('boot-screen')
+          boot.style.cssText = 'display:grid;place-items:center;min-height:100vh;padding:24px;background:#f4f8fc;color:#0f172a;font:600 16px/1.6 Segoe UI,system-ui,sans-serif;text-align:center'
+          boot.textContent = 'Run npm run dev or serve this folder with a local web server. Opening index.html directly cannot load the application.'
+        } else {
+          location.replace(new URL('dist/' + location.hash, location.href).href)
+        }
+      }
+    </script>
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>

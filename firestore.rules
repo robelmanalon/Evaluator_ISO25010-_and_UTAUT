@@ -1,0 +1,141 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Replace this placeholder with the UID of the one administrator account
+    // created manually in Firebase Authentication. See README.md.
+    function isAdmin() {
+      return request.auth != null &&
+             request.auth.uid == "BDJ0g3VHngZ5nCnFQHAmeCrOeQs1";
+    }
+
+    // Unanswered items are intentionally stored as null, never as 0 or 1.
+    function validRating(value) {
+      return value == null || (value is int && value >= 1 && value <= 4);
+    }
+
+    function validStakeholder(value) {
+      return value in [
+        'Citizen',
+        'Tricycle Driver',
+        'Emergency Responder',
+        'System Administrator',
+        'IT Expert'
+      ];
+    }
+
+    function validAgeGroup(value) {
+      return value == null || value in [
+        '18-25 yrs old',
+        '26-35 yrs old',
+        '36-45 yrs old',
+        '46-55 yrs old',
+        '56 and above'
+      ];
+    }
+
+    function validGender(value) {
+      return value in ['Female', 'Male', 'Prefer not to say'];
+    }
+
+    // The exact 19 ISO 25010 rating keys used by the encoder.
+    function validIsoRatings(ratings) {
+      return ratings is map &&
+        ratings.keys().hasAll([
+          'iso_1_1', 'iso_1_2', 'iso_1_3', 'iso_1_4', 'iso_1_5',
+          'iso_2_1', 'iso_2_2', 'iso_2_3',
+          'iso_3_1', 'iso_3_2', 'iso_3_3', 'iso_3_4',
+          'iso_4_1', 'iso_4_2', 'iso_4_3',
+          'iso_5_1', 'iso_5_2', 'iso_5_3', 'iso_5_4'
+        ]) &&
+        ratings.keys().hasOnly([
+          'iso_1_1', 'iso_1_2', 'iso_1_3', 'iso_1_4', 'iso_1_5',
+          'iso_2_1', 'iso_2_2', 'iso_2_3',
+          'iso_3_1', 'iso_3_2', 'iso_3_3', 'iso_3_4',
+          'iso_4_1', 'iso_4_2', 'iso_4_3',
+          'iso_5_1', 'iso_5_2', 'iso_5_3', 'iso_5_4'
+        ]) &&
+        validRating(ratings.iso_1_1) &&
+        validRating(ratings.iso_1_2) &&
+        validRating(ratings.iso_1_3) &&
+        validRating(ratings.iso_1_4) &&
+        validRating(ratings.iso_1_5) &&
+        validRating(ratings.iso_2_1) &&
+        validRating(ratings.iso_2_2) &&
+        validRating(ratings.iso_2_3) &&
+        validRating(ratings.iso_3_1) &&
+        validRating(ratings.iso_3_2) &&
+        validRating(ratings.iso_3_3) &&
+        validRating(ratings.iso_3_4) &&
+        validRating(ratings.iso_4_1) &&
+        validRating(ratings.iso_4_2) &&
+        validRating(ratings.iso_4_3) &&
+        validRating(ratings.iso_5_1) &&
+        validRating(ratings.iso_5_2) &&
+        validRating(ratings.iso_5_3) &&
+        validRating(ratings.iso_5_4);
+    }
+
+    // The exact 12 UTAUT rating keys used by the encoder.
+    function validUtautRatings(ratings) {
+      return ratings is map &&
+        ratings.keys().hasAll([
+          'utaut_1_1', 'utaut_1_2', 'utaut_1_3',
+          'utaut_2_1', 'utaut_2_2', 'utaut_2_3',
+          'utaut_3_1', 'utaut_3_2', 'utaut_3_3',
+          'utaut_4_1', 'utaut_4_2', 'utaut_4_3'
+        ]) &&
+        ratings.keys().hasOnly([
+          'utaut_1_1', 'utaut_1_2', 'utaut_1_3',
+          'utaut_2_1', 'utaut_2_2', 'utaut_2_3',
+          'utaut_3_1', 'utaut_3_2', 'utaut_3_3',
+          'utaut_4_1', 'utaut_4_2', 'utaut_4_3'
+        ]) &&
+        validRating(ratings.utaut_1_1) &&
+        validRating(ratings.utaut_1_2) &&
+        validRating(ratings.utaut_1_3) &&
+        validRating(ratings.utaut_2_1) &&
+        validRating(ratings.utaut_2_2) &&
+        validRating(ratings.utaut_2_3) &&
+        validRating(ratings.utaut_3_1) &&
+        validRating(ratings.utaut_3_2) &&
+        validRating(ratings.utaut_3_3) &&
+        validRating(ratings.utaut_4_1) &&
+        validRating(ratings.utaut_4_2) &&
+        validRating(ratings.utaut_4_3);
+    }
+
+    function validResponseData(responseId, data, isUpdate) {
+      return data.keys().hasAll([
+        'responseId', 'createdAt', 'stakeholderType', 'ageGroup', 'gender',
+        'isoRatings', 'utautRatings', 'commentsRecommendations'
+      ]) &&
+      data.keys().hasOnly([
+        'responseId', 'createdAt', 'updatedAt', 'stakeholderType', 'ageGroup',
+        'gender', 'isoRatings', 'utautRatings', 'commentsRecommendations'
+      ]) &&
+      data.responseId is string &&
+      data.responseId == responseId &&
+      data.responseId.size() <= 100 &&
+      validStakeholder(data.stakeholderType) &&
+      validAgeGroup(data.ageGroup) &&
+      validGender(data.gender) &&
+      data.commentsRecommendations is string &&
+      data.commentsRecommendations.size() <= 5000 &&
+      validIsoRatings(data.isoRatings) &&
+      validUtautRatings(data.utautRatings) &&
+      (
+        isUpdate
+          ? data.createdAt == resource.data.createdAt && data.updatedAt == request.time
+          : data.createdAt == request.time
+      );
+    }
+
+    match /evaluationResponses/{responseId} {
+      allow get, list: if isAdmin();
+      allow create: if isAdmin() && validResponseData(responseId, request.resource.data, false);
+      allow update: if isAdmin() && validResponseData(responseId, request.resource.data, true);
+      allow delete: if isAdmin();
+    }
+  }
+}
